@@ -74,6 +74,9 @@ def mock_verisure() -> Generator[MagicMock]:
     ) as mock_cls:
         session = mock_cls.return_value
         session.request.return_value = OVERVIEW
+        # Set in __init__, so not part of the autospec
+        session._cookies = None
+        session._post = MagicMock(return_value=MagicMock(text='{"data": null}'))
         yield session
 
 

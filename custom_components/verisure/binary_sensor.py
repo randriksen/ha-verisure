@@ -7,7 +7,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
 )
 from homeassistant.const import ATTR_LAST_TRIP_TIME, EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
@@ -15,6 +15,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
+from .battery import VerisureBatteryCoordinator, VerisureBatteryEntity
 from .const import CONF_GIID, DOMAIN
 from .coordinator import VerisureConfigEntry, VerisureDataUpdateCoordinator
 
@@ -35,6 +36,47 @@ async def async_setup_entry(
     )
 
     async_add_entities(sensors)
+
+    battery = coordinator.battery
+    known: set[str] = set()
+
+    @callback
+    def add_batteries() -> None:
+        """Add an entity for each new battery."""
+        new = {
+            label for label, value in battery.data.items() if value.status is not None
+        } - known
+        known.update(new)
+        async_add_entities(
+            VerisureBatteryLowSensor(battery, label) for label in sorted(new)
+        )
+
+    entry.async_on_unload(battery.async_add_listener(add_batteries))
+    add_batteries()
+
+
+class VerisureBatteryLowSensor(VerisureBatteryEntity, BinarySensorEntity):
+    """Whether Verisure says a battery needs to be changed."""
+
+    _attr_device_class = BinarySensorDeviceClass.BATTERY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator: VerisureBatteryCoordinator, label: str) -> None:
+        """Initialize the binary sensor."""
+        super().__init__(coordinator, label)
+        self._attr_unique_id = f"{label}_battery_low"
+
+    @property
+    @override
+    def is_on(self) -> bool | None:
+        """Return True if the battery is low."""
+        return self.battery.is_low if self.battery else None
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the status text from Verisure."""
+        return {"battery_status": self.battery.status if self.battery else None}
 
 
 class VerisureDoorWindowSensor(

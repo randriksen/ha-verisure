@@ -16,6 +16,13 @@ CONF_LOCK_DEFAULT_CODE = "lock_default_code"
 DEFAULT_SCAN_INTERVAL = timedelta(minutes=1)
 DEFAULT_LOCK_CODE_DIGITS = 4
 
+# How long door, window, climate and Ethernet readings stay valid when Verisure
+# does not answer. The alarm, locks and plugs never show an old state.
+STALE_DATA_LIMIT = timedelta(minutes=3)
+
+BATTERY_SCAN_INTERVAL = timedelta(hours=6)
+BATTERY_RETRY_INTERVAL = timedelta(minutes=30)
+
 # vsure cookies are valid for ~15 minutes; refresh before expiry.
 COOKIE_REFRESH_INTERVAL = timedelta(minutes=10)
 

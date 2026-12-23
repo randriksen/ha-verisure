@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta
 from time import sleep
-from typing import override
+from typing import Any, override
 
 from verisure import (
     AuthenticationError as VerisureAuthenticationError,
@@ -23,6 +23,7 @@ from homeassistant.helpers.storage import STORAGE_DIR
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import Throttle, dt as dt_util
 
+from .battery import VerisureBatteryCoordinator
 from .const import (
     CONF_GIID,
     COOKIE_REFRESH_INTERVAL,
@@ -30,6 +31,7 @@ from .const import (
     DOMAIN,
     LOGGER,
     RATE_LIMIT_BACKOFF,
+    STALE_DATA_LIMIT,
 )
 
 type VerisureConfigEntry = ConfigEntry[VerisureDataUpdateCoordinator]
@@ -55,6 +57,7 @@ class VerisureDataUpdateCoordinator(DataUpdateCoordinator[dict]):
         self._overview: list[dict] = []
         self._rate_limit_backoff_level = 0
         self._last_successful_cookie_refresh: datetime | None = None
+        self._last_values: dict[str, tuple[datetime, Any]] = {}
 
         self.verisure = Verisure(
             username=entry.data[CONF_EMAIL],
@@ -71,6 +74,7 @@ class VerisureDataUpdateCoordinator(DataUpdateCoordinator[dict]):
             name=DOMAIN,
             update_interval=DEFAULT_SCAN_INTERVAL,
         )
+        self.battery = VerisureBatteryCoordinator(hass, entry, self.verisure)
 
     async def _async_password_login_after_cookie_read(self) -> None:
         """Re-authenticate with password when the cookie file cannot be used."""
@@ -205,12 +209,23 @@ class VerisureDataUpdateCoordinator(DataUpdateCoordinator[dict]):
 
         return True
 
-    @override
-    async def _async_update_data(self) -> dict:
-        """Fetch data from Verisure."""
+    def _recent_value(self, field: str, value: Any) -> Any:
+        """Remember a value, or return the last one if it is recent enough."""
+        now = dt_util.utcnow()
+        if value is not None:
+            self._last_values[field] = (now, value)
+            return value
+        if field in self._last_values:
+            read_at, last_value = self._last_values[field]
+            if now - read_at < STALE_DATA_LIMIT:
+                return last_value
+        return None
+
+    async def _async_fetch_overview(self) -> list[dict]:
+        """Read the overview from Verisure."""
         await self._async_refresh_cookie_if_needed()
         try:
-            overview = await self.hass.async_add_executor_job(
+            return await self.hass.async_add_executor_job(
                 self.verisure.request,
                 self.verisure.arm_state(),
                 self.verisure.broadband(),
@@ -220,8 +235,27 @@ class VerisureDataUpdateCoordinator(DataUpdateCoordinator[dict]):
                 self.verisure.smart_lock(),
                 self.verisure.smartplugs(),
             )
+        except VerisureRateLimitError as err:
+            self._raise_rate_limited(err, "overview")
         except VerisureError as err:
             raise UpdateFailed(f"Could not read overview: {err}") from err
+
+    @override
+    async def _async_update_data(self) -> dict:
+        """Fetch data from Verisure."""
+        try:
+            overview = await self._async_fetch_overview()
+        except UpdateFailed as err:
+            if err.retry_after is not None or all(
+                self._recent_value(field, None) is None for field in self._last_values
+            ):
+                raise
+            # Most failures are over by the next poll. Keep the readings that are
+            # still recent, and let the alarm, locks and plugs be unavailable.
+            LOGGER.debug("Verisure did not answer, keeping recent readings: %s", err)
+            overview = []
+        else:
+            self._rate_limit_backoff_level = 0
 
         def unpack(overview: list, value: str) -> dict | list | None:
             """Return a field from the batched response, or None if it is missing."""
@@ -237,21 +271,26 @@ class VerisureDataUpdateCoordinator(DataUpdateCoordinator[dict]):
 
         # Store data in a way Home Assistant can easily consume it
         self._overview = overview
-        self._rate_limit_backoff_level = 0
         return {
             "alarm": unpack(overview, "armState"),
-            "broadband": unpack(overview, "broadband"),
+            "broadband": self._recent_value("broadband", unpack(overview, "broadband")),
             "cameras": {
                 device["device"]["deviceLabel"]: device
                 for device in unpack(overview, "cameras") or []
             },
             "climate": {
                 device["device"]["deviceLabel"]: device
-                for device in unpack(overview, "climates") or []
+                for device in self._recent_value(
+                    "climates", unpack(overview, "climates")
+                )
+                or []
             },
             "door_window": {
                 device["device"]["deviceLabel"]: device
-                for device in unpack(overview, "doorWindows") or []
+                for device in self._recent_value(
+                    "doorWindows", unpack(overview, "doorWindows")
+                )
+                or []
             },
             "locks": {
                 device["device"]["deviceLabel"]: device

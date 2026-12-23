@@ -66,6 +66,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: VerisureConfigEntry) -> 
     # Set up all platforms for this device/entry.
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
+    # Entities are added when the first battery status arrives
+    entry.async_create_background_task(
+        hass, coordinator.battery.async_refresh(), "verisure battery status"
+    )
+
     # Update options
     entry.async_on_unload(entry.add_update_listener(update_listener))
 
@@ -79,6 +84,24 @@ async def update_listener(hass: HomeAssistant, entry: VerisureConfigEntry) -> No
 async def async_unload_entry(hass: HomeAssistant, entry: VerisureConfigEntry) -> None:
     """Unload Verisure config entry."""
     await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, entry: VerisureConfigEntry, device: dr.DeviceEntry
+) -> bool:
+    """Allow removing a device that Verisure no longer reports."""
+    coordinator = entry.runtime_data
+    if not coordinator.data["climate"] and not coordinator.data["door_window"]:
+        # Nothing to compare with
+        return False
+    current = {entry.data[CONF_GIID], *coordinator.battery.data}
+    for key in ("cameras", "climate", "door_window", "locks", "smart_plugs"):
+        current.update(coordinator.data[key])
+    return not any(
+        domain == DOMAIN
+        and (serial_number in current or serial_number.replace(" ", "") in current)
+        for domain, serial_number in device.identifiers
+    )
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: VerisureConfigEntry) -> None:
