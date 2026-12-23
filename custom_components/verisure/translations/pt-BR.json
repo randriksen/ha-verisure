@@ -1,0 +1,85 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "A conta j\u00e1 est\u00e1 configurada"
+        },
+        "error": {
+            "invalid_auth": "Autentica\u00e7\u00e3o inv\u00e1lida",
+            "invalid_auth_password_too_long": "Autentica\u00e7\u00e3o inv\u00e1lida. A Verisure pode n\u00e3o aceitar senhas com mais de 30 caracteres. Tente alterar a sua para 30 caracteres ou menos.",
+            "mfa_rate_limited": "Muitas tentativas de login. Aguarde antes de tentar novamente.",
+            "unknown": "Erro inesperado"
+        },
+        "step": {
+            "installation": {
+                "data": {
+                    "giid": "Instala\u00e7\u00e3o"
+                },
+                "description": "O Home Assistant encontrou v\u00e1rias instala\u00e7\u00f5es da Verisure na sua conta do My Pages. Por favor, selecione a instala\u00e7\u00e3o para adicionar ao Home Assistant."
+            },
+            "mfa": {
+                "data": {
+                    "description": "Sua conta tem a verifica\u00e7\u00e3o em duas etapas habilitada. Insira o c\u00f3digo de verifica\u00e7\u00e3o que a Verisure envia para voc\u00ea."
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "description": "Reautentique com sua conta Verisure My Pages.",
+                    "email": "E-mail",
+                    "password": "Senha"
+                },
+                "data_description": {
+                    "password": "A Verisure pode n\u00e3o aceitar senhas com mais de 30 caracteres."
+                }
+            },
+            "reauth_mfa": {
+                "data": {
+                    "description": "Sua conta tem a verifica\u00e7\u00e3o em duas etapas habilitada. Insira o c\u00f3digo de verifica\u00e7\u00e3o que a Verisure envia para voc\u00ea."
+                }
+            },
+            "user": {
+                "data": {
+                    "email": "E-mail",
+                    "password": "Senha"
+                },
+                "data_description": {
+                    "password": "A Verisure pode n\u00e3o aceitar senhas com mais de 30 caracteres."
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "ethernet": {
+                "name": "Status Ethernet"
+            }
+        }
+    },
+    "exceptions": {
+        "arm_state_failed": {
+            "message": "Falha ao alterar o estado do alarme. Verifique se o seu c\u00f3digo est\u00e1 correto e se a sua conta n\u00e3o est\u00e1 temporariamente bloqueada."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "lock_code_digits": "N\u00famero de d\u00edgitos no c\u00f3digo PIN para fechaduras"
+                }
+            }
+        }
+    },
+    "services": {
+        "capture_smartcam": {
+            "description": "Captura uma nova imagem de uma Verisure SmartCam.",
+            "name": "Capturar imagem da SmartCam"
+        },
+        "disable_autolock": {
+            "description": "Desabilita o trancamento autom\u00e1tico de uma Verisure Lockguard Smartlock.",
+            "name": "Desabilitar trancamento autom\u00e1tico"
+        },
+        "enable_autolock": {
+            "description": "Habilita o trancamento autom\u00e1tico de uma fechadura Verisure Lockguard Smartlock.",
+            "name": "Habilitar trancamento autom\u00e1tico"
+        }
+    }
+}

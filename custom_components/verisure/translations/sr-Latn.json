@@ -1,0 +1,89 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Nalog je ve\u0107 pode\u0161en"
+        },
+        "error": {
+            "invalid_auth": "Neva\u017ee\u0107i podaci za prijavu",
+            "invalid_auth_password_too_long": "Neuspe\u0161na prijava. Verisure mo\u017eda ne\u0107e prihvatiti lozinke du\u017ee od 30 karaktera. Poku\u0161ajte da promenite svoju lozinku na 30 ili manje karaktera.",
+            "mfa_rate_limited": "Previ\u0161e poku\u0161aja prijave. Sa\u010dekajte pre nego \u0161to poku\u0161ate ponovo.",
+            "unknown": "Neo\u010dekivana gre\u0161ka",
+            "unknown_mfa": "Do\u0161lo je do nepoznate gre\u0161ke tokom pode\u0161avanja vi\u0161efaktorske potvrde identiteta"
+        },
+        "step": {
+            "installation": {
+                "data": {
+                    "giid": "Instalacija"
+                },
+                "description": "Home Assistant je prona\u0161ao vi\u0161e Verisure instalacija u va\u0161em My Pages nalogu. Molimo, izaberite instalaciju koju \u017eelite da dodate u Home Assistant."
+            },
+            "mfa": {
+                "data": {
+                    "code": "K\u00f4d za potvrdu",
+                    "description": "Va\u0161 nalog ima omogu\u0107enu dvofaznu potvrdu identiteta. Unesite k\u00f4d za potvrdu koji vam je poslao Verisure."
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "description": "Ponovo prijavite va\u0161 Verisure My Pages nalog.",
+                    "email": "E\u2011po\u0161ta",
+                    "password": "Lozinka"
+                },
+                "data_description": {
+                    "password": "Verisure mo\u017eda ne\u0107e prihvatiti lozinke du\u017ee od 30 karaktera."
+                }
+            },
+            "reauth_mfa": {
+                "data": {
+                    "code": "K\u00f4d za potvrdu",
+                    "description": "Va\u0161 nalog ima omogu\u0107enu dvofaznu potvrdu identiteta. Unesite k\u00f4d za potvrdu koji vam je poslao Verisure."
+                }
+            },
+            "user": {
+                "data": {
+                    "description": "Prijavite se pomo\u0107u va\u0161eg Verisure My Pages naloga.",
+                    "email": "E\u2011po\u0161ta",
+                    "password": "Lozinka"
+                },
+                "data_description": {
+                    "password": "Verisure mo\u017eda ne\u0107e prihvatiti lozinke du\u017ee od 30 karaktera."
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "ethernet": {
+                "name": "Status Etherneta"
+            }
+        }
+    },
+    "exceptions": {
+        "arm_state_failed": {
+            "message": "Nije uspelo menjanje stanja alarma. Proverite da li je va\u0161 kod ispravan i da va\u0161 nalog nije privremeno zaklju\u010dan."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "lock_code_digits": "Broj cifara u PIN kodu za brave"
+                }
+            }
+        }
+    },
+    "services": {
+        "capture_smartcam": {
+            "description": "Pravi novi snimak sa Verisure SmartCam kamere",
+            "name": "Napravi snimak SmartCam kamerom"
+        },
+        "disable_autolock": {
+            "description": "Onemogu\u0107ava automatsko zaklju\u010davanje Verisure Lockguard pametne brave.",
+            "name": "Onemogu\u0107i automatsko zaklju\u010davanje"
+        },
+        "enable_autolock": {
+            "description": "Omogu\u0107ava automatsko zaklju\u010davanje Verisure Lockguard pametne brave.",
+            "name": "Omogu\u0107i automatsko zaklju\u010davanje"
+        }
+    }
+}

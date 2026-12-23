@@ -1,0 +1,42 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Kontua dagoeneko konfiguratuta dago"
+        },
+        "error": {
+            "invalid_auth": "Autentifikazio baliogabea",
+            "unknown": "Ustekabeko errorea"
+        },
+        "step": {
+            "mfa": {
+                "data": {
+                    "code": "Egiaztapen kodea"
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "email": "Posta elektronikoa",
+                    "password": "Pasahitza"
+                }
+            },
+            "reauth_mfa": {
+                "data": {
+                    "code": "Egiaztapen kodea"
+                }
+            },
+            "user": {
+                "data": {
+                    "email": "Posta elektronikoa",
+                    "password": "Pasahitza"
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "ethernet": {
+                "name": "Ethernet egoera"
+            }
+        }
+    }
+}

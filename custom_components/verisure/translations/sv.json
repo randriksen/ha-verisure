@@ -1,0 +1,89 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Kontot \u00e4r redan konfigurerat"
+        },
+        "error": {
+            "invalid_auth": "Ogiltig autentisering",
+            "invalid_auth_password_too_long": "Ogiltig autentisering. Verisure kanske inte accepterar l\u00f6senord med fler \u00e4n 30 tecken. F\u00f6rs\u00f6k att \u00e4ndra ditt till h\u00f6gst 30 tecken.",
+            "mfa_rate_limited": "F\u00f6r m\u00e5nga inloggningsf\u00f6rs\u00f6k. V\u00e4nta innan du f\u00f6rs\u00f6ker igen.",
+            "unknown": "Ov\u00e4ntat fel",
+            "unknown_mfa": "Ett ok\u00e4nt fel intr\u00e4ffade vid konfigurationen av MFA."
+        },
+        "step": {
+            "installation": {
+                "data": {
+                    "giid": "Installation"
+                },
+                "description": "Home Assistant hittade flera Verisure-installationer i ditt konto p\u00e5 My Pages. V\u00e4lj vilken installation du vill l\u00e4gga till i Home Assistant."
+            },
+            "mfa": {
+                "data": {
+                    "code": "Verifieringskod",
+                    "description": "Tv\u00e5stegsverifiering \u00e4r aktiverad f\u00f6r ditt konto. Ange verifieringskoden som Verisure skickar till dig."
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "description": "Autentisera p\u00e5 nytt med ditt Verisure My Pages-konto.",
+                    "email": "E-post",
+                    "password": "L\u00f6senord"
+                },
+                "data_description": {
+                    "password": "Verisure kanske inte accepterar l\u00f6senord med fler \u00e4n 30 tecken."
+                }
+            },
+            "reauth_mfa": {
+                "data": {
+                    "code": "Verifieringskod",
+                    "description": "Tv\u00e5stegsverifiering \u00e4r aktiverad f\u00f6r ditt konto. Ange verifieringskoden som Verisure skickar till dig."
+                }
+            },
+            "user": {
+                "data": {
+                    "description": "Logga in med ditt Verisure-konto p\u00e5 My Pages.",
+                    "email": "E-post",
+                    "password": "L\u00f6senord"
+                },
+                "data_description": {
+                    "password": "Verisure kanske inte accepterar l\u00f6senord med fler \u00e4n 30 tecken."
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "ethernet": {
+                "name": "Ethernet-tillst\u00e5nd"
+            }
+        }
+    },
+    "exceptions": {
+        "arm_state_failed": {
+            "message": "Det gick inte att \u00e4ndra larmstatus. Kontrollera att din kod \u00e4r korrekt och att ditt konto inte \u00e4r tillf\u00e4lligt sp\u00e4rrat."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "lock_code_digits": "Antal siffror i l\u00e5sens PIN-kod"
+                }
+            }
+        }
+    },
+    "services": {
+        "capture_smartcam": {
+            "description": "Tar en ny bild fr\u00e5n en Verisure SmartCam.",
+            "name": "Ta en bild med SmartCam"
+        },
+        "disable_autolock": {
+            "description": "Inaktiverar autol\u00e5sning f\u00f6r ett Verisure Lockguard Smartlock.",
+            "name": "Inaktivera autol\u00e5sning"
+        },
+        "enable_autolock": {
+            "description": "Aktiverar autol\u00e5sning f\u00f6r ett Verisure Lockguard Smartlock.",
+            "name": "Aktivera autol\u00e5sning"
+        }
+    }
+}

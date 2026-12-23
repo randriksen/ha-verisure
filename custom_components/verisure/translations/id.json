@@ -1,0 +1,58 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Akun sudah dikonfigurasi"
+        },
+        "error": {
+            "invalid_auth": "Autentikasi tidak valid",
+            "unknown": "Kesalahan tak terduga"
+        },
+        "step": {
+            "installation": {
+                "data": {
+                    "giid": "Instalasi"
+                },
+                "description": "Home Assistant menemukan beberapa instalasi Verisure di akun My Pages. Pilih instalasi untuk ditambahkan ke Home Assistant."
+            },
+            "mfa": {
+                "data": {
+                    "description": "Verifikasi 2 langka tetap diaktifkan pada akun Anda. Masukkan kode verifikasi yang dikirimkan Verisure kepada Anda."
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "description": "Autentikasi ulang dengan akun Verisure My Pages Anda.",
+                    "email": "Email",
+                    "password": "Kata Sandi"
+                }
+            },
+            "reauth_mfa": {
+                "data": {
+                    "description": "Verifikasi 2 langka tetap diaktifkan pada akun Anda. Masukkan kode verifikasi yang dikirimkan Verisure kepada Anda."
+                }
+            },
+            "user": {
+                "data": {
+                    "email": "Email",
+                    "password": "Kata Sandi"
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "ethernet": {
+                "name": "Status Ethernet"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "lock_code_digits": "Jumlah digit dalam kode PIN untuk kunci"
+                }
+            }
+        }
+    }
+}

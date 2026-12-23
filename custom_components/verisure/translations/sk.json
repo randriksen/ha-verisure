@@ -1,0 +1,89 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "\u00da\u010det je u\u017e nakonfigurovan\u00fd"
+        },
+        "error": {
+            "invalid_auth": "Neplatn\u00e9 overenie",
+            "invalid_auth_password_too_long": "Neplatn\u00e9 overenie. Verisure nemus\u00ed akceptova\u0165 hesl\u00e1 dlh\u0161ie ako 30 znakov. Sk\u00faste zmeni\u0165 svoje hesl\u00e1 na 30 znakov alebo menej.",
+            "mfa_rate_limited": "Pr\u00edli\u0161 ve\u013ea pokusov o prihl\u00e1senie. Pred \u010fal\u0161\u00edm pokusom po\u010dkajte.",
+            "unknown": "Neo\u010dak\u00e1van\u00e1 chyba",
+            "unknown_mfa": "Po\u010das nastavovania MFA sa vyskytla nezn\u00e1ma chyba"
+        },
+        "step": {
+            "installation": {
+                "data": {
+                    "giid": "In\u0161tal\u00e1cia"
+                },
+                "description": "Home Assistant na\u0161iel vo va\u0161om \u00fa\u010dte Moje str\u00e1nky viacero in\u0161tal\u00e1ci\u00ed Verisure. Vyberte in\u0161tal\u00e1ciu, ktor\u00fa chcete prida\u0165 do Home Assistant."
+            },
+            "mfa": {
+                "data": {
+                    "code": "Overovac\u00ed k\u00f3d",
+                    "description": "Va\u0161e konto m\u00e1 povolen\u00e9 dvojf\u00e1zov\u00e9 overovanie. Zadajte overovac\u00ed k\u00f3d, ktor\u00fd v\u00e1m za\u0161le Verisure."
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "description": "Znova sa overte pomocou svojho \u00fa\u010dtu Verisure My Pages.",
+                    "email": "Email",
+                    "password": "Heslo"
+                },
+                "data_description": {
+                    "password": "Verisure nemus\u00ed akceptova\u0165 hesl\u00e1 dlh\u0161ie ako 30 znakov."
+                }
+            },
+            "reauth_mfa": {
+                "data": {
+                    "code": "Overovac\u00ed k\u00f3d",
+                    "description": "Va\u0161e konto m\u00e1 povolen\u00e9 dvojf\u00e1zov\u00e9 overovanie. Zadajte overovac\u00ed k\u00f3d, ktor\u00fd v\u00e1m za\u0161le Verisure."
+                }
+            },
+            "user": {
+                "data": {
+                    "description": "Prihl\u00e1ste sa pomocou svojho konta Verisure My Pages.",
+                    "email": "Email",
+                    "password": "Heslo"
+                },
+                "data_description": {
+                    "password": "Verisure nemus\u00ed akceptova\u0165 hesl\u00e1 dlh\u0161ie ako 30 znakov."
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "ethernet": {
+                "name": "Stav siete Ethernet"
+            }
+        }
+    },
+    "exceptions": {
+        "arm_state_failed": {
+            "message": "Nepodarilo sa zmeni\u0165 stav alarmu. Skontrolujte, \u010di je v\u00e1\u0161 k\u00f3d spr\u00e1vny a \u010di nie je va\u0161e konto do\u010dasne zablokovan\u00e9."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "lock_code_digits": "Po\u010det \u010d\u00edslic v PIN k\u00f3de pre z\u00e1mky"
+                }
+            }
+        }
+    },
+    "services": {
+        "capture_smartcam": {
+            "description": "Zachyt\u00ed nov\u00fd obraz z kamery Verisure SmartCam.",
+            "name": "Sn\u00edmanie obrazu z kamery SmartCam"
+        },
+        "disable_autolock": {
+            "description": "Zak\u00e1\u017ee automatick\u00e9 uzamknutie inteligentn\u00e9ho z\u00e1mku Verisure Lockguard.",
+            "name": "Zak\u00e1zanie automatick\u00e9ho zamykania"
+        },
+        "enable_autolock": {
+            "description": "Povol\u00ed automatick\u00e9 uzamknutie z\u00e1mku Verisure Lockguard Smartlock.",
+            "name": "Povolenie automatick\u00e9ho uzamknutia"
+        }
+    }
+}

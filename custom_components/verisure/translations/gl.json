@@ -1,0 +1,89 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "A conta xa est\u00e1 configurada"
+        },
+        "error": {
+            "invalid_auth": "Autenticaci\u00f3n non v\u00e1lida",
+            "invalid_auth_password_too_long": "Autenticaci\u00f3n non v\u00e1lida. Pode que Verisure non acepte contrasinais de m\u00e1is de 30 caracteres. Tenta cambiar o teu a 30 caracteres ou menos.",
+            "mfa_rate_limited": "Demasiados intentos de inicio de sesi\u00f3n. Agarda antes de tentalo de novo.",
+            "unknown": "Erro inesperado",
+            "unknown_mfa": "Produciuse un erro desco\u00f1ecido durante a configuraci\u00f3n do MFA"
+        },
+        "step": {
+            "installation": {
+                "data": {
+                    "giid": "Instalaci\u00f3n"
+                },
+                "description": "Home Assistant atopou varias instalaci\u00f3ns de Verisure na t\u00faa conta de My Pages. Selecciona a instalaci\u00f3n que queres engadir a Home Assistant."
+            },
+            "mfa": {
+                "data": {
+                    "code": "C\u00f3digo de verificaci\u00f3n",
+                    "description": "A t\u00faa conta ten activada a verificaci\u00f3n en 2 pasos. Introduce o c\u00f3digo de verificaci\u00f3n que che env\u00eda Verisure."
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "description": "Volve autenticarte coa t\u00faa conta de Verisure My Pages.",
+                    "email": "Correo electr\u00f3nico",
+                    "password": "Contrasinal"
+                },
+                "data_description": {
+                    "password": "Pode que Verisure non acepte contrasinais de m\u00e1is de 30 caracteres."
+                }
+            },
+            "reauth_mfa": {
+                "data": {
+                    "code": "C\u00f3digo de verificaci\u00f3n",
+                    "description": "A t\u00faa conta ten activada a verificaci\u00f3n en 2 pasos. Introduce o c\u00f3digo de verificaci\u00f3n que che env\u00eda Verisure."
+                }
+            },
+            "user": {
+                "data": {
+                    "description": "Inicia sesi\u00f3n coa t\u00faa conta de Verisure My Pages.",
+                    "email": "Correo electr\u00f3nico",
+                    "password": "Contrasinal"
+                },
+                "data_description": {
+                    "password": "Pode que Verisure non acepte contrasinais de m\u00e1is de 30 caracteres."
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "ethernet": {
+                "name": "Estado da Ethernet"
+            }
+        }
+    },
+    "exceptions": {
+        "arm_state_failed": {
+            "message": "Non se puido cambiar o estado da alarma. Comproba que o teu c\u00f3digo \u00e9 correcto e que a t\u00faa conta non est\u00e1 bloqueada temporalmente."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "lock_code_digits": "N\u00famero de d\u00edxitos do c\u00f3digo PIN das pechaduras"
+                }
+            }
+        }
+    },
+    "services": {
+        "capture_smartcam": {
+            "description": "Captura unha nova imaxe desde unha Verisure SmartCam.",
+            "name": "Capturar unha imaxe da SmartCam"
+        },
+        "disable_autolock": {
+            "description": "Desactiva o bloqueo autom\u00e1tico dun Verisure Lockguard Smartlock.",
+            "name": "Desactivar o bloqueo autom\u00e1tico"
+        },
+        "enable_autolock": {
+            "description": "Activa o bloqueo autom\u00e1tico dun Verisure Lockguard Smartlock.",
+            "name": "Activar o bloqueo autom\u00e1tico"
+        }
+    }
+}

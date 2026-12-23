@@ -1,0 +1,89 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "T\u00e1 an cuntas cumraithe cheana f\u00e9in"
+        },
+        "error": {
+            "invalid_auth": "F\u00edordheimhni\u00fa neamhbhail\u00ed",
+            "invalid_auth_password_too_long": "F\u00edordheimhni\u00fa neamhbhail\u00ed. D\u2019fh\u00e9adfadh s\u00e9 nach nglacfadh Verisure le pasfhocail at\u00e1 n\u00edos faide n\u00e1 30 carachtar. Bain triail as do phasfhocal a athr\u00fa go dt\u00ed 30 carachtar n\u00f3 n\u00edos l\u00fa.",
+            "mfa_rate_limited": "An iomarca iarrachta\u00ed log\u00e1la isteach. Fan sula nd\u00e9anann t\u00fa iarracht eile.",
+            "unknown": "Earr\u00e1id gan choinne",
+            "unknown_mfa": "Tharla earr\u00e1id anaithnid le linn thus MFA"
+        },
+        "step": {
+            "installation": {
+                "data": {
+                    "giid": "Suite\u00e1il"
+                },
+                "description": "Fuair Home Assistant roinnt suite\u00e1lacha Verisure i do chuntas Mo Leathanaigh. Roghnaigh an suite\u00e1il at\u00e1 le cur le Home Assistant, le do thoil."
+            },
+            "mfa": {
+                "data": {
+                    "code": "C\u00f3d f\u00edoraithe",
+                    "description": "T\u00e1 f\u00edor\u00fa 2 ch\u00e9im cumasaithe i do chuntas. Cuir isteach an c\u00f3d f\u00edoraithe a sheolann Verisure chugat."
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "description": "Athfh\u00edordheimhnigh le do chuntas Verisure My Pages.",
+                    "email": "R\u00edomhphost",
+                    "password": "Pasfhocal"
+                },
+                "data_description": {
+                    "password": "D\u2019fh\u00e9adfadh s\u00e9 nach nglacfadh Verisure le pasfhocail at\u00e1 n\u00edos faide n\u00e1 30 carachtar."
+                }
+            },
+            "reauth_mfa": {
+                "data": {
+                    "code": "C\u00f3d f\u00edoraithe",
+                    "description": "T\u00e1 f\u00edor\u00fa 2 ch\u00e9im cumasaithe i do chuntas. Cuir isteach an c\u00f3d f\u00edoraithe a sheolann Verisure chugat."
+                }
+            },
+            "user": {
+                "data": {
+                    "description": "S\u00ednigh isteach le do chuntas Verisure My Pages.",
+                    "email": "R\u00edomhphost",
+                    "password": "Pasfhocal"
+                },
+                "data_description": {
+                    "password": "D\u2019fh\u00e9adfadh s\u00e9 nach nglacfadh Verisure le pasfhocail at\u00e1 n\u00edos faide n\u00e1 30 carachtar."
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "ethernet": {
+                "name": "St\u00e1das Eitirn\u00e9ad"
+            }
+        }
+    },
+    "exceptions": {
+        "arm_state_failed": {
+            "message": "Theip ar staid an al\u00e1raim a athr\u00fa. F\u00edoraigh go bhfuil do ch\u00f3d ceart agus nach bhfuil do chuntas faoi ghlas go sealadach."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "lock_code_digits": "L\u00edon na ndigit sa ch\u00f3d PIN do ghlasanna"
+                }
+            }
+        }
+    },
+    "services": {
+        "capture_smartcam": {
+            "description": "Gabhann \u00edomh\u00e1 nua \u00f3 Verisure SmartCam.",
+            "name": "Gabh \u00edomh\u00e1 SmartCam"
+        },
+        "disable_autolock": {
+            "description": "D\u00edchumasaigh glas\u00e1il uathoibr\u00edoch Ghlas Cliste Verisure Lockguard.",
+            "name": "D\u00edchumasaigh uathghlas\u00e1il"
+        },
+        "enable_autolock": {
+            "description": "Cumasa\u00edonn s\u00e9 uathghlas\u00e1il ar Ghlas Cliste Verisure Lockguard.",
+            "name": "Cumasaigh uathghlas\u00e1il"
+        }
+    }
+}

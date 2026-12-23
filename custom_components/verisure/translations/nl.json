@@ -1,0 +1,89 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Account is al geconfigureerd"
+        },
+        "error": {
+            "invalid_auth": "Ongeldige authenticatie",
+            "invalid_auth_password_too_long": "Ongeldige authenticatie. Verisure accepteert mogelijk geen wachtwoorden langer dan 30 tekens. Probeer je wachtwoord te wijzigen naar 30 tekens of minder.",
+            "mfa_rate_limited": "Te veel inlogpogingen. Wacht even voordat je het opnieuw probeert.",
+            "unknown": "Onverwachte fout",
+            "unknown_mfa": "Onbekende fout opgetreden tijdens het instellen van MFA"
+        },
+        "step": {
+            "installation": {
+                "data": {
+                    "giid": "Installatie"
+                },
+                "description": "Home Assistant heeft meerdere Verisure-installaties gevonden in je My Pages-account. Selecteer de installatie om toe te voegen aan Home Assistant."
+            },
+            "mfa": {
+                "data": {
+                    "code": "Verificatiecode",
+                    "description": "Je account heeft verificatie in 2 stappen ingeschakeld. Voer de verificatiecode in die Verisure je toestuurt."
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "description": "Verifieer opnieuw met je Verisure My Pages-account.",
+                    "email": "E-mail",
+                    "password": "Wachtwoord"
+                },
+                "data_description": {
+                    "password": "Verisure accepteert mogelijk geen wachtwoorden langer dan 30 tekens."
+                }
+            },
+            "reauth_mfa": {
+                "data": {
+                    "code": "Verificatiecode",
+                    "description": "Je account heeft verificatie in 2 stappen ingeschakeld. Voer de verificatiecode in die Verisure je toestuurt."
+                }
+            },
+            "user": {
+                "data": {
+                    "description": "Aanmelden met Verisure My Pages-account.",
+                    "email": "E-mail",
+                    "password": "Wachtwoord"
+                },
+                "data_description": {
+                    "password": "Verisure accepteert mogelijk geen wachtwoorden langer dan 30 tekens."
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "ethernet": {
+                "name": "Ethernet-status"
+            }
+        }
+    },
+    "exceptions": {
+        "arm_state_failed": {
+            "message": "Wijzigen van de alarmstatus mislukt. Controleer of je code klopt en of je account niet tijdelijk is geblokkeerd."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "lock_code_digits": "Aantal cijfers in pincode voor vergrendelingen"
+                }
+            }
+        }
+    },
+    "services": {
+        "capture_smartcam": {
+            "description": "Legt een nieuwe afbeelding vast met een Verisure SmartCam.",
+            "name": "SmartCam-afbeelding maken"
+        },
+        "disable_autolock": {
+            "description": "Schakelt auto-lock uit op een Verisure Lockguard Smartlock.",
+            "name": "Auto-lock uitschakelen"
+        },
+        "enable_autolock": {
+            "description": "Schakelt auto-lock in op een Verisure Lockguard Smartlock.",
+            "name": "Auto-lock inschakelen"
+        }
+    }
+}
