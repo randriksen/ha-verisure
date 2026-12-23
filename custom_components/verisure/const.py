@@ -16,6 +16,10 @@ CONF_LOCK_DEFAULT_CODE = "lock_default_code"
 DEFAULT_SCAN_INTERVAL = timedelta(minutes=1)
 DEFAULT_LOCK_CODE_DIGITS = 4
 
+# Verisure sometimes refuses a valid session for a moment. Try this many times at
+# startup before asking for a new sign-in. A wrong password is never retried.
+STARTUP_LOGIN_ATTEMPTS = 3
+
 # How long door, window, climate and Ethernet readings stay valid when Verisure
 # does not answer. The alarm, locks and plugs never show an old state.
 STALE_DATA_LIMIT = timedelta(minutes=3)

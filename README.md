@@ -13,6 +13,9 @@ integration and keeps the existing entities, history and sign-in.
   windows, temperatures, humidity and the Ethernet status now keep their last
   reading for up to 3 minutes. The alarm, locks and plugs still turn
   unavailable right away, so they never show an old state.
+- **Startup.** When Verisure refuses a valid session at startup, the integration
+  tries twice more before it asks for a new sign-in. A wrong password is not
+  retried.
 - **Rate limits.** A rate limit while reading the overview now also makes the
   integration wait longer before the next try.
 - **Old devices.** A device that Verisure no longer reports can be deleted from

@@ -22,6 +22,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.storage import STORAGE_DIR
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import Throttle, dt as dt_util
+from homeassistant.util.hass_dict import HassKey
 
 from .battery import VerisureBatteryCoordinator
 from .const import (
@@ -32,9 +33,13 @@ from .const import (
     LOGGER,
     RATE_LIMIT_BACKOFF,
     STALE_DATA_LIMIT,
+    STARTUP_LOGIN_ATTEMPTS,
 )
 
 type VerisureConfigEntry = ConfigEntry[VerisureDataUpdateCoordinator]
+
+# Kept outside the coordinator, since each setup attempt makes a new one
+_LOGIN_FAILURES: HassKey[dict[str, int]] = HassKey(f"{DOMAIN}_login_failures")
 
 _MFA_REQUIRED_MESSAGE = (
     "Multifactor authentication enabled, disable or create MFA cookie"
@@ -188,7 +193,14 @@ class VerisureDataUpdateCoordinator(DataUpdateCoordinator[dict]):
                 )
                 return False
         except VerisureLoginError as ex:
-            raise ConfigEntryAuthFailed("Credentials expired for Verisure") from ex
+            failures = self.hass.data.setdefault(_LOGIN_FAILURES, {})
+            entry_id = self.config_entry.entry_id
+            failures[entry_id] = failures.get(entry_id, 0) + 1
+            if failures[entry_id] >= STARTUP_LOGIN_ATTEMPTS:
+                del failures[entry_id]
+                raise ConfigEntryAuthFailed("Credentials expired for Verisure") from ex
+            LOGGER.warning("Verisure refused the session, trying again, %s", ex)
+            return False
         except (
             VerisureRequestError,
             VerisureResponseError,
@@ -203,6 +215,7 @@ class VerisureDataUpdateCoordinator(DataUpdateCoordinator[dict]):
             LOGGER.error("Could not log in to Verisure, %s", ex)
             return False
 
+        self.hass.data.get(_LOGIN_FAILURES, {}).pop(self.config_entry.entry_id, None)
         await self.hass.async_add_executor_job(
             self.verisure.set_giid, self.config_entry.data[CONF_GIID]
         )

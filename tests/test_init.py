@@ -227,12 +227,43 @@ async def test_setup_login_error(
     mock_config_entry: MockConfigEntry,
     mock_verisure: MagicMock,
 ) -> None:
-    """LoginError during setup puts the entry in SETUP_ERROR."""
+    """A LoginError is retried twice before asking for a new sign-in."""
     mock_verisure.login_cookie.side_effect = LoginError("login failed")
 
     await _async_setup(hass, mock_config_entry)
+    for _ in range(2):
+        assert mock_config_entry.state is ConfigEntryState.SETUP_RETRY
+        assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+        await hass.config_entries.async_reload(mock_config_entry.entry_id)
+        await hass.async_block_till_done()
 
     assert mock_config_entry.state is ConfigEntryState.SETUP_ERROR
+    assert len(hass.config_entries.flow.async_progress_by_handler(DOMAIN)) == 1
+    assert mock_verisure.login_cookie.call_count == 3
+
+
+async def test_setup_login_error_recovers_by_itself(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_verisure: MagicMock,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Home Assistant retries the setup, and a success starts the count again."""
+    mock_verisure.login_cookie.side_effect = LoginError("login failed")
+    await _async_setup(hass, mock_config_entry)
+    assert mock_config_entry.state is ConfigEntryState.SETUP_RETRY
+
+    mock_verisure.login_cookie.side_effect = None
+    freezer.tick(timedelta(seconds=30))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+
+    mock_verisure.login_cookie.side_effect = LoginError("login failed")
+    for _ in range(2):
+        await hass.config_entries.async_reload(mock_config_entry.entry_id)
+        await hass.async_block_till_done()
+        assert mock_config_entry.state is ConfigEntryState.SETUP_RETRY
 
 
 @pytest.mark.parametrize(
