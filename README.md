@@ -22,7 +22,11 @@ integration and keeps the existing entities, history and sign-in.
 
 The battery query comes from openHAB's Verisure binding. It uses the same
 unofficial API as My Pages, so Verisure can change it at any time. It is tested
-against made-up answers, and not yet against a real installation.
+with one installation in Norway.
+
+The low battery sensor has the status text from Verisure as an attribute. It is
+unknown for `SUPERVISION`, which seems to mean that Verisure has lost contact
+with the device.
 
 ## Install
 

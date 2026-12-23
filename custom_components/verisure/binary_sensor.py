@@ -15,7 +15,11 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from .battery import VerisureBatteryCoordinator, VerisureBatteryEntity
+from .battery import (
+    STATUS_UNAVAILABLE,
+    VerisureBatteryCoordinator,
+    VerisureBatteryEntity,
+)
 from .const import CONF_GIID, DOMAIN
 from .coordinator import VerisureConfigEntry, VerisureDataUpdateCoordinator
 
@@ -44,7 +48,7 @@ async def async_setup_entry(
     def add_batteries() -> None:
         """Add an entity for each new battery."""
         new = {
-            label for label, value in battery.data.items() if value.status is not None
+            label for label, value in battery.data.items() if value.status not in (None, STATUS_UNAVAILABLE)
         } - known
         known.update(new)
         async_add_entities(

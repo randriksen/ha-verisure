@@ -8,11 +8,12 @@ from unittest.mock import MagicMock, patch
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
+import requests
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 from verisure import RateLimitError, RequestError, ResponseError
 
 from custom_components.verisure import async_remove_config_entry_device
-from custom_components.verisure.battery import MYPAGES_PATH, parse_battery_status
+from custom_components.verisure.battery import MYPAGES_URLS, parse_battery_status
 from custom_components.verisure.const import (
     BATTERY_RETRY_INTERVAL,
     BATTERY_SCAN_INTERVAL,
@@ -33,9 +34,11 @@ ALARM = "alarm_control_panel.verisure_alarm"
 LOCK = "lock.front_door"
 
 
-def _item(label: str, status: str | None, level: int | None) -> dict:
+def _item(
+    label: str, status: str | None, level: int | None, device_type: str = "MAGNETIC"
+) -> dict:
     return {
-        "device": {"deviceLabel": label},
+        "device": {"deviceLabel": label, "gui": {"label": device_type}},
         "status": status,
         "predictionData": (
             None if level is None else {"estimatedBatteryPercentage": level}
@@ -43,22 +46,28 @@ def _item(label: str, status: str | None, level: int | None) -> dict:
     }
 
 
-def _response(*items: dict) -> MagicMock:
-    data = {"data": {"installation": {"deviceBatteryLifeCycle": {"devices": items}}}}
-    return MagicMock(text=json.dumps(data))
+def _response(*items: dict) -> dict:
+    return {"data": {"installation": {"deviceBatteryLifeCycle": {"devices": items}}}}
+
+
+def _http_error(status: int) -> requests.HTTPError:
+    response = requests.Response()
+    response.status_code = status
+    return requests.HTTPError(response=response)
 
 
 @pytest.fixture
-def session(mock_verisure: MagicMock) -> Generator[MagicMock]:
+def session(
+    mock_verisure: MagicMock, mock_battery_post: MagicMock
+) -> Generator[MagicMock]:
     """Return a session where the door has a label like the real ones."""
     overview = deepcopy(OVERVIEW)
     installation = overview[0]["data"]["installation"]
     installation["doorWindows"][0]["device"]["deviceLabel"] = "ABCD 1234"
     installation["climates"] = []
     mock_verisure.request.return_value = overview
-    mock_verisure._cookies = None
-    mock_verisure._post = MagicMock(
-        return_value=_response(_item("ABCD 1234", "GOOD", 83))
+    mock_battery_post.return_value.json.return_value = _response(
+        _item("ABCD 1234", "GOOD", 83)
     )
     with patch(
         "custom_components.verisure.PLATFORMS",
@@ -90,18 +99,17 @@ async def test_battery_entities(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     session: MagicMock,
+    mock_battery_post: MagicMock,
     entity_registry: er.EntityRegistry,
 ) -> None:
     """Battery entities end up on the device they belong to."""
     await _setup(hass, mock_config_entry)
 
-    assert session._post.call_args.args == (MYPAGES_PATH,)
-    assert (
-        session._post.call_args.kwargs["headers"]["APPLICATION_ID"] == "MyPages_Login"
-    )
-    assert json.loads(session._post.call_args.kwargs["data"])["variables"] == {
-        "giid": "12345"
-    }
+    call = mock_battery_post.call_args
+    assert call.args == (MYPAGES_URLS[0],)
+    assert call.kwargs["headers"]["APPLICATION_ID"] == "MyPages_Login"
+    assert call.kwargs["cookies"] == {"vs-access": "token"}
+    assert json.loads(call.kwargs["data"])["variables"] == {"giid": "12345"}
     assert hass.states.get(LEVEL).state == "83"
     assert hass.states.get(LOW).state == "off"
     door = entity_registry.async_get(DOOR)
@@ -113,12 +121,14 @@ async def test_low_battery_without_estimate(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     session: MagicMock,
+    mock_battery_post: MagicMock,
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """A device without an estimate has no level until there is one."""
-    session._post.return_value = _response(
+    mock_battery_post.return_value.json.return_value = _response(
         _item("ABCD 1234", "BATTERY_CHANGE_RECOMMENDED", -1),
-        _item("KEYP 0001", "UNAVAILABLE", None),
+        _item("KEYP 0001", "BATTERY_CHANGE_MANDATORY", -1, "KEYPAD"),
+        _item("GATE 0001", "UNAVAILABLE", -1, "GATEWAY_CU"),
     )
     await _setup(hass, mock_config_entry)
 
@@ -128,58 +138,82 @@ async def test_low_battery_without_estimate(
         hass.states.get(LOW).attributes["battery_status"]
         == "BATTERY_CHANGE_RECOMMENDED"
     )
-    assert hass.states.get("binary_sensor.verisure_keyp0001_battery").state == "unknown"
+    assert hass.states.get("binary_sensor.keypad_keyp_0001_battery").state == "on"
+    assert not [i for i in hass.states.async_entity_ids() if "gate" in i]
 
-    session._post.return_value = _response(_item("ABCD 1234", "GOOD", 100))
+    mock_battery_post.return_value.json.return_value = _response(
+        _item("ABCD 1234", "GOOD", 100)
+    )
     await _advance(hass, freezer, BATTERY_SCAN_INTERVAL)
 
     assert hass.states.get(LEVEL).state == "100"
     assert hass.states.get(LOW).state == "off"
 
 
+async def test_lost_contact_is_not_a_low_battery(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    session: MagicMock,
+    mock_battery_post: MagicMock,
+) -> None:
+    """The battery is unknown when Verisure has lost contact with the device."""
+    mock_battery_post.return_value.json.return_value = _response(
+        _item("ABCD 1234", "SUPERVISION", -1)
+    )
+    await _setup(hass, mock_config_entry)
+
+    assert hass.states.get(LEVEL) is None
+    assert hass.states.get(LOW).state == "unknown"
+    assert hass.states.get(LOW).attributes["battery_status"] == "SUPERVISION"
+
+
 @pytest.mark.parametrize(
-    "failure",
+    ("failure", "requests_made"),
     [
-        {"side_effect": ResponseError(502, "bad gateway")},
-        {
-            "return_value": MagicMock(
-                text='{"errors": [{"message": "no"}], "data": null}'
-            )
-        },
-        {"return_value": MagicMock(text="<html>")},
+        ({"side_effect": requests.ConnectionError("no route")}, 2),
+        ({"side_effect": _http_error(502)}, 2),
+        ({"side_effect": _http_error(401)}, 1),
+        ({"return_value.json.return_value": {"errors": [{"message": "no"}]}}, 1),
+        ({"return_value.json.side_effect": ValueError("not json")}, 1),
     ],
 )
 async def test_battery_failure_leaves_the_rest_alone(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     session: MagicMock,
+    mock_battery_post: MagicMock,
     freezer: FrozenDateTimeFactory,
     failure: dict,
+    requests_made: int,
 ) -> None:
     """A failed battery read is retried, and other entities keep working."""
-    good = session._post
-    session._post = MagicMock(**failure)
+    good = mock_battery_post.return_value.json.return_value
+    working = {
+        "side_effect": None,
+        "return_value.json.side_effect": None,
+        "return_value.json.return_value": good,
+    }
+    mock_battery_post.configure_mock(**failure)
     await _setup(hass, mock_config_entry)
 
     assert hass.states.get(LEVEL) is None
     assert hass.states.get(DOOR).state == "off"
-    assert session._post.call_count == 1
+    assert mock_battery_post.call_count == requests_made
 
-    session._post = good
+    mock_battery_post.configure_mock(**working)
     await _advance(hass, freezer, BATTERY_RETRY_INTERVAL)
     assert hass.states.get(LEVEL).state == "83"
 
-    session._post = MagicMock(**failure)
+    mock_battery_post.reset_mock()
+    mock_battery_post.configure_mock(**failure)
     await _advance(hass, freezer, BATTERY_SCAN_INTERVAL)
-    assert session._post.call_count == 1
+    assert mock_battery_post.call_count == requests_made
     assert hass.states.get(LEVEL).state == "83"
 
 
 def test_parse_ignores_broken_items() -> None:
     """Items without a label are skipped."""
-    response = json.loads(
-        _response({"device": None, "status": "GOOD"}, _item("a 1", None, 101)).text
-    )
+    response = _response({"device": None, "status": "GOOD"}, _item("a 1", None, 101))
     batteries = parse_battery_status(response)
     assert list(batteries) == ["A1"]
     assert batteries["A1"].level is None

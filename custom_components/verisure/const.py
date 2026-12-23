@@ -36,7 +36,10 @@ RATE_LIMIT_BACKOFF = (
 
 # Mapping of device types to a human readable name
 DEVICE_TYPE_NAME = {
+    "CAMERAPIR": "Camera detector",
     "CAMERAPIR2": "Camera detector",
+    "KEYPAD": "Keypad",
+    "WATER": "Water detector",
     "HOMEPAD1": "VoiceBox",
     "HUMIDITY1": "Climate sensor",
     "PIR2": "Camera detector",

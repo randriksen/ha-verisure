@@ -75,8 +75,7 @@ def mock_verisure() -> Generator[MagicMock]:
         session = mock_cls.return_value
         session.request.return_value = OVERVIEW
         # Set in __init__, so not part of the autospec
-        session._cookies = None
-        session._post = MagicMock(return_value=MagicMock(text='{"data": null}'))
+        session._cookies = {"vs-access": "token"}
         yield session
 
 
@@ -121,3 +120,11 @@ def mock_verisure_config_flow() -> Generator[MagicMock]:
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Load the integration from custom_components."""
+
+
+@pytest.fixture(autouse=True)
+def mock_battery_post() -> Generator[MagicMock]:
+    """Never ask Verisure for batteries, answer without data by default."""
+    with patch("custom_components.verisure.battery.requests.post") as post:
+        post.return_value.json.return_value = {"data": None}
+        yield post
