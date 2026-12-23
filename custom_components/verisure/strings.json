@@ -56,6 +56,39 @@
       "ethernet": {
         "name": "Ethernet status"
       }
+    },
+    "event": {
+      "emergency": {
+        "name": "Emergency",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "fire": "Fire",
+              "intrusion": "Break-in",
+              "mouse": "Mouse",
+              "water": "Water leak",
+              "other": "Other"
+            }
+          }
+        }
+      },
+      "device_warning": {
+        "name": "Device warning",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "battery_low": "Low battery",
+              "battery_restored": "Battery OK again",
+              "contact_lost": "Lost contact",
+              "contact_restored": "Contact restored",
+              "lock_failure": "Failed to lock",
+              "sabotage": "Tampering",
+              "sabotage_restored": "Tampering over",
+              "other": "Other"
+            }
+          }
+        }
+      }
     }
   },
   "exceptions": {

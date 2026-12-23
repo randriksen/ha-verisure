@@ -30,6 +30,7 @@ from .const import (
     COOKIE_REFRESH_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    EVENT_CATEGORIES,
     LOGGER,
     RATE_LIMIT_BACKOFF,
     STALE_DATA_LIMIT,
@@ -237,6 +238,8 @@ class VerisureDataUpdateCoordinator(DataUpdateCoordinator[dict]):
     async def _async_fetch_overview(self) -> list[dict]:
         """Read the overview from Verisure."""
         await self._async_refresh_cookie_if_needed()
+        event_log = self.verisure.event_log()
+        event_log["variables"]["eventCategories"] = EVENT_CATEGORIES
         try:
             return await self.hass.async_add_executor_job(
                 self.verisure.request,
@@ -247,6 +250,7 @@ class VerisureDataUpdateCoordinator(DataUpdateCoordinator[dict]):
                 self.verisure.door_window(),
                 self.verisure.smart_lock(),
                 self.verisure.smartplugs(),
+                event_log,
             )
         except VerisureRateLimitError as err:
             self._raise_rate_limited(err, "overview")
@@ -284,6 +288,7 @@ class VerisureDataUpdateCoordinator(DataUpdateCoordinator[dict]):
 
         # Store data in a way Home Assistant can easily consume it
         self._overview = overview
+        event_log = unpack(overview, "eventLog")
         return {
             "alarm": unpack(overview, "armState"),
             "broadband": self._recent_value("broadband", unpack(overview, "broadband")),
@@ -305,6 +310,8 @@ class VerisureDataUpdateCoordinator(DataUpdateCoordinator[dict]):
                 )
                 or []
             },
+            # None when the log could not be read, which is not an empty log
+            "events": None if event_log is None else event_log.get("pagedList") or [],
             "locks": {
                 device["device"]["deviceLabel"]: device
                 for device in unpack(overview, "smartLocks") or []

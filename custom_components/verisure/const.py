@@ -20,6 +20,17 @@ DEFAULT_LOCK_CODE_DIGITS = 4
 # startup before asking for a new sign-in. A wrong password is never retried.
 STARTUP_LOGIN_ATTEMPTS = 3
 
+# The alarm and locks have entities, so their events are left out
+EVENT_CATEGORIES = [
+    "INTRUSION",
+    "FIRE",
+    "SOS",
+    "WATER",
+    "ANIMAL",
+    "TECHNICAL",
+    "WARNING",
+]
+
 # How long door, window, climate and Ethernet readings stay valid when Verisure
 # does not answer. The alarm, locks and plugs never show an old state.
 STALE_DATA_LIMIT = timedelta(minutes=3)

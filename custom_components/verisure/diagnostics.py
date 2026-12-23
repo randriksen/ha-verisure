@@ -9,6 +9,10 @@ from .coordinator import VerisureConfigEntry
 
 TO_REDACT = {
     "date",
+    "eventId",
+    "eventTime",
+    "gatewayArea",
+    "userName",
     "area",
     "deviceArea",
     "name",

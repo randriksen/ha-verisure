@@ -9,6 +9,10 @@ integration and keeps the existing entities, history and sign-in.
 - **Batteries.** Each device that Verisure reports a battery for gets a low
   battery sensor, and an estimated percentage when Verisure has one. They are
   read every 6 hours.
+- **Emergencies.** An event entity for smoke, water leaks, break-ins and mice from
+  Verisure's event log, with the room.
+- **Device warnings.** An event entity for failed locking, lost and restored
+  contact, tampering and low batteries, also with the room.
 - **Short outages.** Verisure's servers regularly miss a single poll. Doors,
   windows, temperatures, humidity and the Ethernet status now keep their last
   reading for up to 3 minutes. The alarm, locks and plugs still turn
@@ -30,6 +34,11 @@ with one installation in Norway.
 The low battery sensor has the status text from Verisure as an attribute. It is
 unknown for `SUPERVISION`, which seems to mean that Verisure has lost contact
 with the device.
+
+Events are read once a minute, so they come up to a minute or so late, and what
+happens while Home Assistant restarts is not reported. Do not rely on them as
+your smoke or burglar alarm. What the codes mean comes from openHAB and the SIA
+alarm standard. Real smoke, water and break-in events have not been tested.
 
 ## Install
 

@@ -21,7 +21,7 @@
             },
             "reauth_confirm": {
                 "data": {
-                    "description": "Autentiser p\u00e5 nytt med Verisure Mine sider-kontoen din.",
+                    "description": "Autentiser på nytt med Verisure Mine sider-kontoen din.",
                     "email": "E-post",
                     "password": "Passord"
                 }
@@ -44,13 +44,46 @@
             "ethernet": {
                 "name": "Ethernet-status"
             }
+        },
+        "event": {
+            "emergency": {
+                "name": "Alarmhendelse",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "fire": "Brann",
+                            "intrusion": "Innbrudd",
+                            "mouse": "Mus",
+                            "water": "Vannlekkasje",
+                            "other": "Annet"
+                        }
+                    }
+                }
+            },
+            "device_warning": {
+                "name": "Enhetsvarsel",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "battery_low": "Lavt batteri",
+                            "battery_restored": "Batteri OK igjen",
+                            "contact_lost": "Mistet kontakt",
+                            "contact_restored": "Kontakt gjenopprettet",
+                            "lock_failure": "Låsing mislyktes",
+                            "sabotage": "Sabotasje",
+                            "sabotage_restored": "Sabotasje over",
+                            "other": "Annet"
+                        }
+                    }
+                }
+            }
         }
     },
     "options": {
         "step": {
             "init": {
                 "data": {
-                    "lock_code_digits": "Antall sifre i PIN-kode for l\u00e5ser"
+                    "lock_code_digits": "Antall sifre i PIN-kode for låser"
                 }
             }
         }
@@ -61,12 +94,12 @@
             "name": "Ta SmartCam-bilde"
         },
         "disable_autolock": {
-            "description": "Deaktiverer autol\u00e5s for en Verisure Lockguard-smartl\u00e5s.",
-            "name": "Deaktiver autol\u00e5s"
+            "description": "Deaktiverer autolås for en Verisure Lockguard-smartlås.",
+            "name": "Deaktiver autolås"
         },
         "enable_autolock": {
-            "description": "Aktiverer autol\u00e5s for en Verisure Lockguard-smartl\u00e5s",
-            "name": "Aktiver autol\u00e5s"
+            "description": "Aktiverer autolås for en Verisure Lockguard-smartlås",
+            "name": "Aktiver autolås"
         }
     }
 }
